@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="row" style="justify-content:space-between;">
+    <h1 style="margin:0;">OSPF Dijkstra SPF Table</h1>
+    <form method="get" action="/ospf" class="row">
+      <label for="source">Root Router:</label>
+      <select id="source" name="source" onchange="this.form.submit()">
+        {% for n in nodes %}
+        <option value="{{ n.id }}" {{ 'selected' if n.id == source_node }}>{{ n.id }} (Area {{ n.ospf_area }})</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+  <table style="margin-top:14px;">
+    <thead><tr><th>Destination</th><th>Total Cost</th><th>Shortest Path</th><th>Path MTU</th></tr></thead>
+    <tbody>
+      {% for dst, info in spf_table.items() %}
+      <tr>
+        <td><strong>{{ dst }}</strong></td>
+        <td>{{ info.cost }}</td>
+        <td>{{ info.path | join(' → ') }}</td>
+        <td>{{ info.min_mtu }} B</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>LSDB — Type-1 (Router) LSAs</h2>
+  <table>
+    <thead><tr><th>LSA Type</th><th>Area</th><th>Advertising Router</th><th>Node</th><th>Active Adjacencies</th></tr></thead>
+    <tbody>
+      {% for lsa in lsdb %}
+      <tr>
+        <td>{{ lsa.lsa_type }}</td>
+        <td>{{ lsa.area }}</td>
+        <td>{{ lsa.adv_router }}</td>
+        <td><strong>{{ lsa.node_id }}</strong></td>
+        <td>{{ lsa.links | join(', ') or 'Isolated' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

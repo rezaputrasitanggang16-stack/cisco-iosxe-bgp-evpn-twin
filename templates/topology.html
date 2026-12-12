@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Topology & Link Fault Injection</h1>
+  <div class="grid">
+    {% for n in nodes %}
+    <div class="card" style="margin-bottom:0; background:#172033;">
+      <strong>{{ n.id }}</strong>
+      <div style="color:#94a3b8; font-size:0.82rem;">{{ n.model }} ({{ n.role|upper }})</div>
+      <div style="font-size:0.82rem; margin-top:6px;">ASN {{ n.asn }} &middot; RID {{ n.router_id }} &middot; Area {{ n.ospf_area }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Inter-Switch & Edge Links</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Endpoint A</th>
+        <th>Endpoint B</th>
+        <th>Area</th>
+        <th>Cost</th>
+        <th>MTU</th>
+        <th>Status</th>
+        <th>Fault Controls</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for l in links %}
+      <tr>
+        <td><strong>{{ l.id }}</strong></td>
+        <td>{{ l.a }} ({{ l.intf_a }})</td>
+        <td>{{ l.b }} ({{ l.intf_b }})</td>
+        <td>{{ l.area }}</td>
+        <td>{{ l.cost }}</td>
+        <td>{{ l.mtu }} B</td>
+        <td><span class="badge {{ l.status }}">{{ l.status|upper }}</span></td>
+        <td class="row">
+          <button type="button" onclick="updateLink('{{ l.id }}', {status: '{{ 'down' if l.status == 'up' else 'up' }}'})">
+            {{ 'Cut Fiber' if l.status == 'up' else 'Restore Link' }}
+          </button>
+          <button type="button" onclick="updateLink('{{ l.id }}', {mtu: {{ 1400 if l.mtu == 1500 else 1500 }}})">
+            {{ 'Set MTU 1400' if l.mtu == 1500 else 'Restore MTU 1500' }}
+          </button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Control-Plane Event Log</h2>
+  <table>
+    <thead><tr><th>Timestamp (UTC)</th><th>Category</th><th>Event</th></tr></thead>
+    <tbody>
+      {% for item in logs %}
+      <tr><td>{{ item.ts }}</td><td><span class="badge warn">{{ item.category }}</span></td><td>{{ item.message }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  async function updateLink(id, payload) {
+    await fetch('/api/link/' + id, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    location.reload();
+  }
+</script>
+{% endblock %}

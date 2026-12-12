@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cisco-iosxe-bgp-evpn-twin</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-alt: #172033;
+      --border: #263248;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: 0.02em; color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+    }
+    nav a.active, nav a:hover {
+      color: var(--text);
+      background: var(--panel-alt);
+      border-color: var(--border);
+    }
+    .meta { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--muted); }
+    main { max-width: 1240px; margin: 22px auto; padding: 0 20px 40px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    h1, h2, h3 { margin-top: 0; }
+    h1 { font-size: 1.35rem; margin-bottom: 12px; }
+    h2 { font-size: 1.05rem; margin-bottom: 10px; color: #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: var(--panel-alt); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .up { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .down { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    button, input, select {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.86rem;
+    }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    pre {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 0.84rem;
+      color: #a7f3d0;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">cisco-iosxe-bgp-evpn-twin</div>
+    <nav>
+      <a href="/topology" class="{{ 'active' if active_page == 'topology' }}">Topology & Faults</a>
+      <a href="/bgp" class="{{ 'active' if active_page == 'bgp' }}">BGP Best-Path</a>
+      <a href="/ospf" class="{{ 'active' if active_page == 'ospf' }}">OSPF & LSDB</a>
+      <a href="/cli" class="{{ 'active' if active_page == 'cli' }}">IOS XE CLI</a>
+      <a href="/tracer" class="{{ 'active' if active_page == 'tracer' }}">Packet Tracer</a>
+    </nav>
+    <div class="meta">
+      <span class="badge up">BGP: {{ fsm_state }}</span>
+      <span id="state-ver">v{{ version }}</span>
+      <button type="button" onclick="resetTwin()">Reset Seed</button>
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    async function resetTwin() {
+      await fetch('/api/reset', { method: 'POST' });
+      location.reload();
+    }
+    const initVer = {{ version }};
+    const sse = new EventSource('/events');
+    sse.onmessage = (ev) => {
+      const data = JSON.parse(ev.data);
+      const badge = document.getElementById('state-ver');
+      if (badge) badge.textContent = 'v' + data.version;
+      if (data.version !== initVer && '{{ active_page }}' !== 'cli' && '{{ active_page }}' !== 'tracer') {
+        location.reload();
+      }
+    };
+  </script>
+</body>
+</html>

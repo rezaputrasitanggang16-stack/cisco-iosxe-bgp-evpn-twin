@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>IOS XE CLI Console</h1>
+  <div class="row" style="margin-bottom:10px;">
+    <button type="button" onclick="runPreset('show ip bgp summary')">show ip bgp summary</button>
+    <button type="button" onclick="runPreset('show ip route DIST-N9300-1')">show ip route DIST-N9300-1</button>
+    <button type="button" onclick="runPreset('bgp P2 local-pref set 200')">bgp P2 local-pref set 200</button>
+    <button type="button" onclick="runPreset('link L2 down')">link L2 down</button>
+    <button type="button" onclick="runPreset('link L2 up')">link L2 up</button>
+    <button type="button" onclick="runPreset('link L2 mtu 1400')">link L2 mtu 1400</button>
+  </div>
+  <form onsubmit="submitCli(event)" class="row">
+    <input id="cli-input" type="text" placeholder="CORE-C9500-1# show ip bgp summary" style="flex:1; min-width:260px;">
+    <button type="submit">Execute</button>
+  </form>
+  <pre id="cli-output" style="margin-top:14px;">Ready. Select a preset or enter a command.</pre>
+</div>
+
+<script>
+  function runPreset(cmd) {
+    document.getElementById('cli-input').value = cmd;
+    execCli(cmd);
+  }
+  function submitCli(ev) {
+    ev.preventDefault();
+    const cmd = document.getElementById('cli-input').value.trim();
+    if (cmd) execCli(cmd);
+  }
+  async function execCli(command) {
+    const res = await fetch('/api/cli', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command })
+    });
+    const data = await res.json();
+    document.getElementById('cli-output').textContent = 'CORE-C9500-1# ' + data.command + '\n' + data.output;
+  }
+</script>
+{% endblock %}

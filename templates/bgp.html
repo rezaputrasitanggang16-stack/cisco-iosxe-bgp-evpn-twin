@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>BGP Best-Path Selection</h1>
+  {% for prefix, info in best_map.items() %}
+  <p>
+    Prefix <strong>{{ prefix }}</strong> &mdash;
+    Best Path: <span class="badge up">{{ info.best.id }} ({{ info.best.edge_router }})</span> &middot;
+    Tie-breaker: <strong>{{ info.reasons | join(', ') }}</strong>
+  </p>
+  {% endfor %}
+  <table>
+    <thead>
+      <tr>
+        <th>Path ID</th>
+        <th>Edge Router</th>
+        <th>Next-Hop</th>
+        <th>Weight</th>
+        <th>Local Pref</th>
+        <th>AS_PATH</th>
+        <th>MED</th>
+        <th>Adjust</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in paths %}
+      <tr>
+        <td><strong>{{ p.id }}</strong></td>
+        <td>{{ p.edge_router }}</td>
+        <td>{{ p.next_hop }}</td>
+        <td><input id="w-{{ p.id }}" type="number" value="{{ p.weight }}" style="width:76px;"></td>
+        <td><input id="lp-{{ p.id }}" type="number" value="{{ p.local_pref }}" style="width:82px;"></td>
+        <td>{{ p.as_path | join(' ') }}</td>
+        <td><input id="med-{{ p.id }}" type="number" value="{{ p.med }}" style="width:76px;"></td>
+        <td><button type="button" onclick="applyBgp('{{ p.id }}')">Apply</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>BGP Session FSM ({{ fsm_state }})</h2>
+  <p style="color:#94a3b8; font-size:0.86rem;">States: {{ fsm_states | join(' → ') }}</p>
+  <div class="row">
+    <button type="button" onclick="sendFsm('admin_shutdown')">admin_shutdown</button>
+    <button type="button" onclick="sendFsm('manual_start')">manual_start</button>
+    <button type="button" onclick="sendFsm('tcp_cr_acked')">tcp_cr_acked</button>
+    <button type="button" onclick="sendFsm('tcp_connection_fails')">tcp_connection_fails</button>
+    <button type="button" onclick="sendFsm('bgp_open_rx')">bgp_open_rx</button>
+    <button type="button" onclick="sendFsm('keepalive_rx')">keepalive_rx</button>
+  </div>
+</div>
+
+<script>
+  async function applyBgp(id) {
+    await fetch('/api/bgp/path/' + id, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        weight: Number(document.getElementById('w-' + id).value),
+        local_pref: Number(document.getElementById('lp-' + id).value),
+        med: Number(document.getElementById('med-' + id).value)
+      })
+    });
+    location.reload();
+  }
+  async function sendFsm(event) {
+    await fetch('/api/bgp/fsm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event })
+    });
+    location.reload();
+  }
+</script>
+{% endblock %}

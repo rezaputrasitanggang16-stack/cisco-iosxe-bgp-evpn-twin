@@ -1,0 +1,63 @@
+{
+  "nodes": [
+    {"id": "CORE-C9500-1", "model": "Catalyst 9500-48Y4C", "role": "core", "asn": 65100, "router_id": "10.255.0.1", "ospf_area": "0"},
+    {"id": "CORE-C9500-2", "model": "Catalyst 9500-48Y4C", "role": "core", "asn": 65100, "router_id": "10.255.0.2", "ospf_area": "0"},
+    {"id": "DIST-N9300-1", "model": "Nexus 93180YC-FX3", "role": "distribution", "asn": 65100, "router_id": "10.255.0.11", "ospf_area": "10"},
+    {"id": "DIST-N9300-2", "model": "Nexus 93180YC-FX3", "role": "distribution", "asn": 65100, "router_id": "10.255.0.12", "ospf_area": "10"},
+    {"id": "DIST-N9300-3", "model": "Nexus 93180YC-FX3", "role": "distribution", "asn": 65100, "router_id": "10.255.0.13", "ospf_area": "20"},
+    {"id": "DIST-N9300-4", "model": "Nexus 93180YC-FX3", "role": "distribution", "asn": 65100, "router_id": "10.255.0.14", "ospf_area": "20"},
+    {"id": "EDGE-ASR1001-1", "model": "ASR 1001-X", "role": "edge", "asn": 65100, "router_id": "10.255.0.21", "ospf_area": "0"},
+    {"id": "EDGE-ASR1001-2", "model": "ASR 1001-X", "role": "edge", "asn": 65100, "router_id": "10.255.0.22", "ospf_area": "0"}
+  ],
+  "links": [
+    {"id": "L1", "a": "CORE-C9500-1", "b": "CORE-C9500-2", "intf_a": "Twe1/0/1", "intf_b": "Twe1/0/1", "area": "0", "cost": 10, "mtu": 1500, "status": "up"},
+    {"id": "L2", "a": "EDGE-ASR1001-1", "b": "CORE-C9500-1", "intf_a": "Te0/0/0", "intf_b": "Twe1/0/2", "area": "0", "cost": 20, "mtu": 1500, "status": "up"},
+    {"id": "L3", "a": "EDGE-ASR1001-2", "b": "CORE-C9500-2", "intf_a": "Te0/0/0", "intf_b": "Twe1/0/2", "area": "0", "cost": 20, "mtu": 1500, "status": "up"},
+    {"id": "L4", "a": "EDGE-ASR1001-1", "b": "CORE-C9500-2", "intf_a": "Te0/0/1", "intf_b": "Twe1/0/3", "area": "0", "cost": 40, "mtu": 1500, "status": "up"},
+    {"id": "L5", "a": "EDGE-ASR1001-2", "b": "CORE-C9500-1", "intf_a": "Te0/0/1", "intf_b": "Twe1/0/3", "area": "0", "cost": 40, "mtu": 1500, "status": "up"},
+    {"id": "L6", "a": "CORE-C9500-1", "b": "DIST-N9300-1", "intf_a": "Twe1/0/10", "intf_b": "Eth1/49", "area": "10", "cost": 15, "mtu": 1500, "status": "up"},
+    {"id": "L7", "a": "CORE-C9500-2", "b": "DIST-N9300-2", "intf_a": "Twe1/0/10", "intf_b": "Eth1/49", "area": "10", "cost": 15, "mtu": 1500, "status": "up"},
+    {"id": "L8", "a": "DIST-N9300-1", "b": "DIST-N9300-2", "intf_a": "Eth1/50", "intf_b": "Eth1/50", "area": "10", "cost": 10, "mtu": 1500, "status": "up"},
+    {"id": "L9", "a": "CORE-C9500-1", "b": "DIST-N9300-3", "intf_a": "Twe1/0/11", "intf_b": "Eth1/49", "area": "20", "cost": 15, "mtu": 1500, "status": "up"},
+    {"id": "L10", "a": "CORE-C9500-2", "b": "DIST-N9300-4", "intf_a": "Twe1/0/11", "intf_b": "Eth1/49", "area": "20", "cost": 15, "mtu": 1500, "status": "up"},
+    {"id": "L11", "a": "DIST-N9300-3", "b": "DIST-N9300-4", "intf_a": "Eth1/50", "intf_b": "Eth1/50", "area": "20", "cost": 10, "mtu": 1500, "status": "up"}
+  ],
+  "bgp_paths": [
+    {
+      "id": "P1",
+      "prefix": "203.0.113.0/24",
+      "edge_router": "EDGE-ASR1001-1",
+      "next_hop": "198.51.100.1",
+      "peer_asn": 64512,
+      "weight": 0,
+      "local_pref": 100,
+      "locally_originated": false,
+      "as_path": [64512, 3356],
+      "origin": "igp",
+      "med": 50,
+      "session_type": "ebgp",
+      "igp_metric": 20,
+      "router_id": "198.51.100.1"
+    },
+    {
+      "id": "P2",
+      "prefix": "203.0.113.0/24",
+      "edge_router": "EDGE-ASR1001-2",
+      "next_hop": "198.51.100.9",
+      "peer_asn": 64513,
+      "weight": 0,
+      "local_pref": 100,
+      "locally_originated": false,
+      "as_path": [64513, 174, 3356],
+      "origin": "igp",
+      "med": 20,
+      "session_type": "ebgp",
+      "igp_metric": 20,
+      "router_id": "198.51.100.9"
+    }
+  ],
+  "acls": [
+    {"seq": 10, "action": "deny", "protocol": "tcp", "src_cidr": "10.20.0.0/16", "dst_cidr": "203.0.113.0/24", "dst_port": 23, "remark": "Block Telnet outbound"},
+    {"seq": 20, "action": "permit", "protocol": "any", "src_cidr": "0.0.0.0/0", "dst_cidr": "0.0.0.0/0", "dst_port": null, "remark": "Permit remaining traffic"}
+  ]
+}

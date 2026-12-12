@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cisco-iosxe-bgp-evpn-twin — Widescreen NOC Wall</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --panel: #101726;
+      --panel-alt: #162034;
+      --border: #24324a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      flex: 0 0 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 13px; color: var(--accent); letter-spacing: 0.02em; }
+    .meta { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+    main {
+      flex: 1 1 auto;
+      width: 100%;
+      height: calc(100vh - 42px);
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1.15fr;
+      grid-template-rows: 1.12fr 0.88fr;
+      gap: 8px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .panel-title {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .panel-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+    }
+    .panel-body::-webkit-scrollbar { width: 5px; height: 5px; }
+    .panel-body::-webkit-scrollbar-thumb { background: #2c3d59; border-radius: 4px; }
+    .tag {
+      font-size: 10px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+    .node-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 10.5px;
+    }
+    .node-box strong { display: block; font-size: 11px; color: #f1f5f9; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td {
+      text-align: left;
+      padding: 4px 5px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      color: var(--muted);
+      background: var(--panel-alt);
+      font-weight: 600;
+    }
+    td.wrap { white-space: normal; word-break: break-word; }
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .up { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .down { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    button, input, select {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 10.5px;
+    }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .form-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .form-grid input, .form-grid select { width: 100%; }
+    pre {
+      margin: 6px 0 0;
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      overflow: auto;
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 10.5px;
+      color: #a7f3d0;
+    }
+    .subhead {
+      margin: 8px 0 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #93c5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">cisco-iosxe-bgp-evpn-twin &mdash; Full-Width Control Plane</div>
+    <div class="meta">
+      <span class="tag">Catalyst 9500 &middot; Nexus 9300 &middot; ASR 1001-X</span>
+      <span class="badge up">BGP: {{ fsm_state }}</span>
+      <span id="state-ver">v{{ version }}</span>
+      <button type="button" onclick="resetTwin()">Reset Seed</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="sec-topology" class="panel">
+      <div class="panel-title">
+        <h2>1. Topology &amp; Link Fault Injection</h2>
+        <span class="tag">{{ nodes|length }} Nodes &middot; {{ links|length }} Links</span>
+      </div>
+      <div class="panel-body">
+        <div class="nodes-grid">
+          {% for n in nodes %}
+          <div class="node-box">
+            <strong>{{ n.id }}</strong>
+            <div style="color:#94a3b8;">{{ n.role|upper }} &middot; A{{ n.ospf_area }}</div>
+            <div>{{ n.router_id }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Link Pair</th>
+              <th>A</th>
+              <th>Cost</th>
+              <th>MTU</th>
+              <th>St</th>
+              <th>Fault Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in links %}
+            <tr>
+              <td><strong>{{ l.id }}</strong></td>
+              <td>{{ l.a }} &harr; {{ l.b }}</td>
+              <td>{{ l.area }}</td>
+              <td>{{ l.cost }}</td>
+              <td>{{ l.mtu }}</td>
+              <td><span class="badge {{ l.status }}">{{ l.status|upper }}</span></td>
+              <td class="row">
+                <button type="button" onclick="updateLink('{{ l.id }}', {status: '{{ 'down' if l.status == 'up' else 'up' }}'})">
+                  {{ 'Cut' if l.status == 'up' else 'Up' }}
+                </button>
+                <button type="button" onclick="updateLink('{{ l.id }}', {mtu: {{ 1400 if l.mtu == 1500 else 1500 }}})">
+                  {{ 'MTU 1400' if l.mtu == 1500 else 'MTU 1500' }}
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-bgp" class="panel">
+      <div class="panel-title">
+        <h2>2. BGP Best-Path &amp; Session FSM</h2>
+        <span class="tag">{{ fsm_state }}</span>
+      </div>
+      <div class="panel-body">
+        {% for prefix, info in best_map.items() %}
+        <div style="margin-bottom:6px; font-size:11px;">
+          <strong>{{ prefix }}</strong> &rarr;
+          <span class="badge up">{{ info.best.id }} ({{ info.best.edge_router }})</span>
+          <span style="color:#cbd5e1;">{{ info.reasons | join(', ') }}</span>
+        </div>
+        {% endfor %}
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Edge</th>
+              <th>Wgt</th>
+              <th>LP</th>
+              <th>AS_PATH</th>
+              <th>MED</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in paths %}
+            <tr>
+              <td><strong>{{ p.id }}</strong></td>
+              <td>{{ p.edge_router }}</td>
+              <td><input id="w-{{ p.id }}" type="number" value="{{ p.weight }}" style="width:46px;"></td>
+              <td><input id="lp-{{ p.id }}" type="number" value="{{ p.local_pref }}" style="width:48px;"></td>
+              <td>{{ p.as_path | join(' ') }}</td>
+              <td><input id="med-{{ p.id }}" type="number" value="{{ p.med }}" style="width:46px;"></td>
+              <td><button type="button" onclick="applyBgp('{{ p.id }}')">Set</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="subhead">BGP Session FSM</div>
+        <div style="color:#94a3b8; font-size:10px; margin-bottom:5px;">{{ fsm_states | join(' &rarr; ') | safe }}</div>
+        <div class="row">
+          <button type="button" onclick="sendFsm('admin_shutdown')">admin_shutdown</button>
+          <button type="button" onclick="sendFsm('manual_start')">manual_start</button>
+          <button type="button" onclick="sendFsm('tcp_cr_acked')">tcp_cr_acked</button>
+          <button type="button" onclick="sendFsm('tcp_connection_fails')">tcp_connection_fails</button>
+          <button type="button" onclick="sendFsm('bgp_open_rx')">bgp_open_rx</button>
+          <button type="button" onclick="sendFsm('keepalive_rx')">keepalive_rx</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-ospf" class="panel">
+      <div class="panel-title">
+        <h2>3. OSPF Dijkstra SPF &amp; LSDB (Type-1 LSA)</h2>
+        <form method="get" action="/" class="row">
+          <select id="source" name="source" onchange="this.form.submit()">
+            {% for n in nodes %}
+            <option value="{{ n.id }}" {{ 'selected' if n.id == source_node }}>Root: {{ n.id }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+      <div class="panel-body">
+        <table>
+          <thead><tr><th>Destination</th><th>Cost</th><th>Shortest Path</th><th>MTU</th></tr></thead>
+          <tbody>
+            {% for dst, info in spf_table.items() %}
+            <tr>
+              <td><strong>{{ dst }}</strong></td>
+              <td>{{ info.cost }}</td>
+              <td class="wrap">{{ info.path | join(' &rarr; ') | safe }}</td>
+              <td>{{ info.min_mtu }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="subhead">Type-1 (Router) LSAs</div>
+        <table>
+          <thead><tr><th>A</th><th>RID</th><th>Node</th><th>Adjacencies</th></tr></thead>
+          <tbody>
+            {% for lsa in lsdb %}
+            <tr>
+              <td>{{ lsa.area }}</td>
+              <td>{{ lsa.adv_router }}</td>
+              <td><strong>{{ lsa.node_id }}</strong></td>
+              <td class="wrap">{{ lsa.links | join(', ') or 'Isolated' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-cli" class="panel">
+      <div class="panel-title">
+        <h2>4. IOS XE CLI Console</h2>
+        <span class="tag">Interactive Parser</span>
+      </div>
+      <div class="panel-body" style="display:flex; flex-direction:column;">
+        <div class="row" style="margin-bottom:5px;">
+          <button type="button" onclick="runPreset('show ip bgp summary')">show ip bgp summary</button>
+          <button type="button" onclick="runPreset('show ip route DIST-N9300-1')">show ip route</button>
+          <button type="button" onclick="runPreset('bgp P2 local-pref set 200')">P2 LP=200</button>
+          <button type="button" onclick="runPreset('link L2 down')">L2 down</button>
+          <button type="button" onclick="runPreset('link L2 up')">L2 up</button>
+          <button type="button" onclick="runPreset('link L2 mtu 1400')">L2 mtu 1400</button>
+        </div>
+        <form onsubmit="submitCli(event)" class="row">
+          <input id="cli-input" type="text" placeholder="CORE-C9500-1# show ip bgp summary" style="flex:1; min-width:160px;">
+          <button type="submit">Run</button>
+        </form>
+        <pre id="cli-output" style="flex:1 1 auto;">Ready. Select a preset or enter a command.</pre>
+      </div>
+    </section>
+
+    <section id="sec-tracer" class="panel">
+      <div class="panel-title">
+        <h2>5. Packet Flow, ACL &amp; MTU Tracer</h2>
+        <span class="tag">Hop-by-Hop</span>
+      </div>
+      <div class="panel-body">
+        <form onsubmit="runTrace(event)">
+          <div class="form-grid">
+            <label>Src Node
+              <select id="src_node">
+                {% for n in nodes %}<option value="{{ n.id }}" {{ 'selected' if n.id == 'DIST-N9300-1' }}>{{ n.id }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Dst Node
+              <select id="dst_node">
+                {% for n in nodes %}<option value="{{ n.id }}" {{ 'selected' if n.id == 'EDGE-ASR1001-1' }}>{{ n.id }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>Src IP<input id="src_ip" value="10.20.1.10"></label>
+            <label>Dst IP<input id="dst_ip" value="203.0.113.50"></label>
+            <label>Proto
+              <select id="protocol">
+                <option value="tcp">tcp</option>
+                <option value="udp">udp</option>
+                <option value="icmp">icmp</option>
+              </select>
+            </label>
+            <label>Port<input id="dst_port" type="number" value="443"></label>
+            <label>Size (B)<input id="packet_size" type="number" value="1500"></label>
+            <label>DF Bit
+              <select id="df_bit">
+                <option value="true">DF = 1</option>
+                <option value="false">DF = 0</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit">Trace Packet</button>
+        </form>
+        <pre id="trace-output">Submit parameters to simulate hop-by-hop forwarding.</pre>
+        <div class="subhead">Extended ACL Rules</div>
+        <table>
+          <thead><tr><th>Seq</th><th>Act</th><th>Proto</th><th>Source</th><th>Dest</th><th>Port</th></tr></thead>
+          <tbody>
+            {% for rule in acls %}
+            <tr>
+              <td>{{ rule.seq }}</td>
+              <td><span class="badge {{ 'up' if rule.action == 'permit' else 'down' }}">{{ rule.action|upper }}</span></td>
+              <td>{{ rule.protocol }}</td>
+              <td>{{ rule.src_cidr }}</td>
+              <td>{{ rule.dst_cidr }}</td>
+              <td>{{ rule.dst_port or 'any' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-logs" class="panel">
+      <div class="panel-title">
+        <h2>6. Control-Plane Event Log</h2>
+        <span class="tag">SQLite Live Stream</span>
+      </div>
+      <div class="panel-body">
+        <table>
+          <thead><tr><th>UTC Time</th><th>Cat</th><th>Event</th></tr></thead>
+          <tbody>
+            {% for item in logs %}
+            <tr>
+              <td>{{ item.ts[11:19] }}</td>
+              <td><span class="badge warn">{{ item.category }}</span></td>
+              <td class="wrap">{{ item.message }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function resetTwin() {
+      await fetch('/api/reset', { method: 'POST' });
+      location.reload();
+    }
+    async function updateLink(id, payload) {
+      await fetch('/api/link/' + id, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      location.reload();
+    }
+    async function applyBgp(id) {
+      await fetch('/api/bgp/path/' + id, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          weight: Number(document.getElementById('w-' + id).value),
+          local_pref: Number(document.getElementById('lp-' + id).value),
+          med: Number(document.getElementById('med-' + id).value)
+        })
+      });
+      location.reload();
+    }
+    async function sendFsm(event) {
+      await fetch('/api/bgp/fsm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event })
+      });
+      location.reload();
+    }
+    function runPreset(cmd) {
+      document.getElementById('cli-input').value = cmd;
+      execCli(cmd);
+    }
+    function submitCli(ev) {
+      ev.preventDefault();
+      const cmd = document.getElementById('cli-input').value.trim();
+      if (cmd) execCli(cmd);
+    }
+    async function execCli(command) {
+      const res = await fetch('/api/cli', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command })
+      });
+      const data = await res.json();
+      document.getElementById('cli-output').textContent = 'CORE-C9500-1# ' + data.command + '\n' + data.output;
+    }
+    async function runTrace(ev) {
+      ev.preventDefault();
+      const res = await fetch('/api/trace', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          src_node: document.getElementById('src_node').value,
+          dst_node: document.getElementById('dst_node').value,
+          src_ip: document.getElementById('src_ip').value,
+          dst_ip: document.getElementById('dst_ip').value,
+          protocol: document.getElementById('protocol').value,
+          dst_port: document.getElementById('dst_port').value,
+          packet_size: Number(document.getElementById('packet_size').value),
+          df_bit: document.getElementById('df_bit').value === 'true'
+        })
+      });
+      const data = await res.json();
+      document.getElementById('trace-output').textContent = JSON.stringify(data, null, 2);
+    }
+    const initVer = {{ version }};
+    const sse = new EventSource('/events');
+    sse.onmessage = (ev) => {
+      const data = JSON.parse(ev.data);
+      const badge = document.getElementById('state-ver');
+      if (badge) badge.textContent = 'v' + data.version;
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (data.version !== initVer && activeTag !== 'INPUT' && activeTag !== 'SELECT') {
+        location.reload();
+      }
+    };
+  </script>
+</body>
+</html>

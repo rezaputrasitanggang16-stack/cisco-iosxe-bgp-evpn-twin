@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>Packet Flow, ACL & MTU Tracer</h1>
+  <form onsubmit="runTrace(event)" class="grid">
+    <label>Source Node
+      <select id="src_node" style="width:100%; margin-top:4px;">
+        {% for n in nodes %}<option value="{{ n.id }}" {{ 'selected' if n.id == 'DIST-N9300-1' }}>{{ n.id }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Destination Node
+      <select id="dst_node" style="width:100%; margin-top:4px;">
+        {% for n in nodes %}<option value="{{ n.id }}" {{ 'selected' if n.id == 'EDGE-ASR1001-1' }}>{{ n.id }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Source IP
+      <input id="src_ip" value="10.20.1.10" style="width:100%; margin-top:4px;">
+    </label>
+    <label>Destination IP
+      <input id="dst_ip" value="203.0.113.50" style="width:100%; margin-top:4px;">
+    </label>
+    <label>Protocol
+      <select id="protocol" style="width:100%; margin-top:4px;">
+        <option value="tcp">tcp</option>
+        <option value="udp">udp</option>
+        <option value="icmp">icmp</option>
+      </select>
+    </label>
+    <label>Destination Port
+      <input id="dst_port" type="number" value="443" style="width:100%; margin-top:4px;">
+    </label>
+    <label>Packet Size (Bytes)
+      <input id="packet_size" type="number" value="1500" style="width:100%; margin-top:4px;">
+    </label>
+    <label>DF Bit
+      <select id="df_bit" style="width:100%; margin-top:4px;">
+        <option value="true">DF = 1 (Do Not Fragment)</option>
+        <option value="false">DF = 0 (Allow Fragmentation)</option>
+      </select>
+    </label>
+    <div style="display:flex; align-items:end;">
+      <button type="submit" style="width:100%;">Trace Packet</button>
+    </div>
+  </form>
+  <pre id="trace-output" style="margin-top:14px;">Submit parameters to simulate hop-by-hop forwarding.</pre>
+</div>
+
+<div class="card">
+  <h2>Extended ACL Rules</h2>
+  <table>
+    <thead><tr><th>Seq</th><th>Action</th><th>Protocol</th><th>Source</th><th>Destination</th><th>Port</th><th>Remark</th></tr></thead>
+    <tbody>
+      {% for rule in acls %}
+      <tr>
+        <td>{{ rule.seq }}</td>
+        <td><span class="badge {{ 'up' if rule.action == 'permit' else 'down' }}">{{ rule.action|upper }}</span></td>
+        <td>{{ rule.protocol }}</td>
+        <td>{{ rule.src_cidr }}</td>
+        <td>{{ rule.dst_cidr }}</td>
+        <td>{{ rule.dst_port or 'any' }}</td>
+        <td>{{ rule.remark }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  async function runTrace(ev) {
+    ev.preventDefault();
+    const res = await fetch('/api/trace', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        src_node: document.getElementById('src_node').value,
+        dst_node: document.getElementById('dst_node').value,
+        src_ip: document.getElementById('src_ip').value,
+        dst_ip: document.getElementById('dst_ip').value,
+        protocol: document.getElementById('protocol').value,
+        dst_port: document.getElementById('dst_port').value,
+        packet_size: Number(document.getElementById('packet_size').value),
+        df_bit: document.getElementById('df_bit').value === 'true'
+      })
+    });
+    const data = await res.json();
+    document.getElementById('trace-output').textContent = JSON.stringify(data, null, 2);
+  }
+</script>
+{% endblock %}
